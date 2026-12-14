@@ -1,0 +1,15 @@
+{
+    "desired_files_from_zip": [
+        "calendar.txt",
+        "calendar_dates.txt",
+        "developers_license_agreement.htm",
+        "frequencies.txt",
+        "routes.txt",
+        "shapes.txt",
+        "stop_times.txt",
+        "stops.txt",
+        "transfers.txt",
+        "trips.txt",
+        "agency.txt"
+    ]
+}

@@ -221,3 +221,8 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# my personal section of the .gitignore
+gtfs/*.txt
+!gtfs/timestamp.txt
+gtfs/developers_license_agreement.htm
