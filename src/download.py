@@ -11,9 +11,10 @@ def load():
     print("starting download")
     try:
         with open("src/config.json", "r") as file:
-            names = json.load(file)["desired_files_from_zip"]
+            names = json.load(file)["files"]
             if len(names) < 1:
                 raise FileNotFoundError
+            names = [n + ".txt" for n in names]
     except:
         names = None
     if req:
