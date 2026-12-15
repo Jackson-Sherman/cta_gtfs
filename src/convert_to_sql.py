@@ -96,21 +96,40 @@ def create_table(name):
     CREATE TABLE {name}(
         {""",
         """.join(column_defs)}{table_contraints}
-    )
-    STRICT, 
-    WITHOUT ROW ID;
+    ) WITHOUT ROWID;
     '''
 
-    with open("temp.txt", "a") as file:
-        file.write(create_string)
+    print(create_string)
+    CUR.execute(create_string)
 
-    # CUR.execute(create_string)
+def insert_values(name):
+    assert name in CONFIG["files"]
 
-def create_all_tables():
-    for name in get_dag():
+    empty_str_to_none = lambda it: [v if v else None for v in it]
+
+    with open(f'gtfs/{name}.txt', 'r') as file:
+        reader = csv.reader(file, dialect='excel')
+
+        colnames = tuple(next(reader))
+        
+        CUR.executemany(f'''
+        INSERT INTO {name}(
+        {", ".join(colnames)}
+        )
+        VALUES ({", ".join("?" * len(colnames))});
+        ''', map(empty_str_to_none, reader))
+
+def make_db_tables():
+    dag = get_dag()
+    print("creating tables")
+    for name in dag:
         create_table(name)
-
-create_all_tables()
+    print("inserting tables")
+    for i, name in enumerate(dag):
+        print(f"  {i:>2} name")
+        insert_values(name)
+    print("done")
+make_db_tables()
 
 CON.commit()
 CON.close()

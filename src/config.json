@@ -97,7 +97,7 @@
             "parent_station": "Foreign ID",
        "wheelchair_boarding": "Enum"
             },
-            "nullable": ["stop_name", "parent_station"]
+            "nullable": ["stop_code", "parent_station", "stop_desc"]
         },
         "transfers": {
             "primary_keys": ["from_stop_id", "to_stop_id"],
