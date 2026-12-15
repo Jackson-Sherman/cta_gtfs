@@ -1,0 +1,12 @@
+[
+    "agency",
+    "routes",
+    "calendar",
+    "shapes",
+    "trips",
+    "stops",
+    "transfers",
+    "stop_times",
+    "frequencies",
+    "calendar_dates"
+]

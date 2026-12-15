@@ -4,7 +4,7 @@
             "primary_keys": ["service_id"],
             "foreign_ids": {},
             "data_types": {
-                "service_id": "Unique ID",
+                "service_id": "ID",
                     "monday": "Enum",
                    "tuesday": "Enum",
                  "wednesday": "Enum",
@@ -14,7 +14,8 @@
                     "sunday": "Enum",
                 "start_date": "Date",
                   "end_date": "Date"
-            }
+            },
+            "nullable": []
         },
         "calendar_dates": {
             "primary_keys": ["service_id", "date"],
@@ -23,7 +24,8 @@
                 "service_id": "Foreign ID",
                       "date": "Date",
             "exception_type": "Enum"
-            }
+            },
+            "nullable": []
         },
         "frequencies": {
             "primary_keys": ["trip_id", "start_time"],
@@ -33,13 +35,14 @@
                 "start_time": "Time",
                   "end_time": "Time",
               "headway_secs": "Integer"
-            }
+            },
+            "nullable": []
         },
         "routes": {
             "primary_keys": ["route_id"],
             "foreign_ids": {"agency_id": ["agency", "agency_id"]},
             "data_types": {
-                 "agency_id": "Unique ID",
+                 "agency_id": "Foreign ID",
                   "route_id": "Text ID",
           "route_short_name": "Text",
            "route_long_name": "Text",
@@ -47,7 +50,8 @@
                  "route_url": "URL",
                "route_color": "Color",
           "route_text_color": "Color"
-            }
+            },
+            "nullable": ["route_short_name"]
         },
         "shapes": {
             "primary_keys": ["shape_id", "shape_pt_sequence"],
@@ -58,7 +62,8 @@
               "shape_pt_lon": "Longitude",
          "shape_pt_sequence": "Integer",
        "shape_dist_traveled": "Float"
-            }
+            },
+            "nullable": []
         },
         "stop_times": {
             "primary_keys": ["trip_id", "stop_sequence"],
@@ -75,13 +80,14 @@
              "stop_headsign": "Text",
                "pickup_type": "Enum",
        "shape_dist_traveled": "Float"
-            }
+            },
+            "nullable": ["stop_headsign"]
         },
         "stops": {
             "primary_keys": ["stop_id"],
             "foreign_ids": {"parent_station": ["stops", "stop_id"]},
             "data_types": {
-                   "stop_id": "Unique ID",
+                   "stop_id": "ID",
                  "stop_code": "Text",
                  "stop_name": "Text",
                  "stop_desc": "Text",
@@ -90,7 +96,8 @@
              "location_type": "Enum",
             "parent_station": "Foreign ID",
        "wheelchair_boarding": "Enum"
-            }
+            },
+            "nullable": ["stop_name", "parent_station"]
         },
         "transfers": {
             "primary_keys": ["from_stop_id", "to_stop_id"],
@@ -102,7 +109,8 @@
               "from_stop_id": "Foreign ID",
                 "to_stop_id": "Foreign ID",
              "transfer_type": "Enum"
-            }
+            },
+            "nullable": []
         },
         "trips": {
             "primary_keys": ["trip_id"],
@@ -114,27 +122,29 @@
             "data_types": {
                   "route_id": "Text ID",
                 "service_id": "Foreign ID",
-                   "trip_id": "Unique ID",
+                   "trip_id": "ID",
               "direction_id": "Enum",
                   "block_id": "ID",
                   "shape_id": "Foreign ID",
                  "direction": "Text Enum",
      "wheelchair_accessible": "Enum",
               "schd_trip_id": "ID"
-            }
+            },
+            "nullable": []
         },
         "agency": {
             "primary_keys": ["agency_id"],
             "foreign_ids": {},
             "data_types": {
-                 "agency_id": "Unique ID",
+                 "agency_id": "ID",
                "agency_name": "Text",
                 "agency_url": "URL",
            "agency_timezone": "Timezone",
                "agency_lang": "Text",
               "agency_phone": "Text",
            "agency_fare_url": "URL"
-            }
+            },
+            "nullable": []
         }
     },
     "other": {
@@ -164,7 +174,6 @@
            "Text ID": "TEXT",
               "Time": "TEXT",
           "Timezone": "TEXT",
-               "URL": "TEXT",
-         "Unique ID": "INTEGER"
+               "URL": "TEXT"
     }
 }

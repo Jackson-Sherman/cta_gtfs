@@ -227,3 +227,4 @@ gtfs/*.txt
 !gtfs/timestamp.txt
 gtfs/developers_license_agreement.htm
 temp.*
+*.db
