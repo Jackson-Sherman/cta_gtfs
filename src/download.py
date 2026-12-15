@@ -11,7 +11,7 @@ def load():
     print("starting download")
     try:
         with open("src/config.json", "r") as file:
-            names = json.load(file)["files"]
+            names = json.load(file)["tables"]
             if len(names) < 1:
                 raise FileNotFoundError
             names = [n + ".txt" for n in names]

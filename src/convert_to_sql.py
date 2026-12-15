@@ -25,7 +25,7 @@ def get_dag():
         pass
 
     output = []
-    data = CONFIG["files"]
+    data = CONFIG["tables"]
     names = tuple(data.keys())
     
     refers = lambda n: [i for i,_ in data[n]["foreign_ids"].values()]
@@ -71,9 +71,9 @@ def get_dag():
     return output[::-1]
 
 def create_table(name):
-    assert name in CONFIG["files"]
+    assert name in CONFIG["tables"]
 
-    vals = CONFIG["files"][name]
+    vals = CONFIG["tables"][name]
     CUR.execute(f'DROP TABLE IF EXISTS {name}')
 
     pks = vals["primary_keys"]
@@ -92,18 +92,15 @@ def create_table(name):
     table_contraints = f''',
         PRIMARY KEY ({", ".join(pks)})''' if pks else ''
 
-    create_string = f'''
+    CUR.execute(f'''
     CREATE TABLE {name}(
         {""",
         """.join(column_defs)}{table_contraints}
     ) WITHOUT ROWID;
-    '''
-
-    print(create_string)
-    CUR.execute(create_string)
+    ''')
 
 def insert_values(name):
-    assert name in CONFIG["files"]
+    assert name in CONFIG["tables"]
 
     empty_str_to_none = lambda it: [v if v else None for v in it]
 
@@ -126,9 +123,10 @@ def make_db_tables():
         create_table(name)
     print("inserting tables")
     for i, name in enumerate(dag):
-        print(f"  {i:>2} name")
+        print(f"  {i:>2} {name}")
         insert_values(name)
     print("done")
+
 make_db_tables()
 
 CON.commit()
