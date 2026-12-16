@@ -4,13 +4,14 @@ from zipfile import ZipFile
 from io import BytesIO
 import json
 import re
+import os
 
 URL = "https://www.transitchicago.com/downloads/sch_data/"
 
 with open("src/config.json", "r") as file:
     CONFIG = json.load(file)
 
-def load(name):
+def load(name, mydt):
     def possibly_headers():
         i = name[::-1].find('.')
         part = name[::-1][i+1:][::-1].lower()
@@ -32,6 +33,25 @@ def load(name):
             if ph is not None:
                 file.write(",".join(ph).encode("utf-8") + b"\n")
             file.write(req.content)
+
+        # to adjust a bug in the code on CTA's end:
+        if mydt == {'date': '2026-08-06', 'time': '20:23'}:
+            BOUNDS = (13684, 13890) # range style, excluding last row
+            tempfp = ".temp.txt"
+            while os.path.isfile(tempfp): tempfp = '.x' + tempfp[1:]
+            with open(f"gtfs/{name.lower()}", "r") as og:
+                with open(tempfp, "w") as temp:
+                    temp.write(og.read())
+
+            with open(f"gtfs/{name.lower()}", "w") as og:
+                with open(tempfp, "r") as temp:
+                    lines = temp.readlines()
+
+                og.writelines(lines[:BOUNDS[0]])
+                og.writelines(lines[BOUNDS[1]:])
+
+            os.remove(tempfp)
+
     print(f"done downloading {name}")
 
 def text_to_gtfs_dt(text):
@@ -84,7 +104,7 @@ def check_if_needed_and_run():
             print(f"{name} data is up to date and "+ \
                   f"was last modified by CTA at {stamp}")
         else:
-            load(name)
+            load(name, mydt)
             with open("gtfs/timestamps.json", "r") as file:
                 cur = json.load(file)
             updated = {k: (mydt if k == name else v) for k,v in cur.items()}
