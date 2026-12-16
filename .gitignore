@@ -225,6 +225,6 @@ __marimo__/
 # my personal section of the .gitignore
 gtfs/*.txt
 !gtfs/timestamp.txt
-gtfs/developers_license_agreement.htm
+
 temp.*
 *.db*

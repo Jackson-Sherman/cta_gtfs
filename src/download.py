@@ -5,31 +5,28 @@ from io import BytesIO
 import json
 import re
 
-def load():
-    url = "https://www.transitchicago.com/downloads/sch_data/google_transit.zip"
+URL = "https://www.transitchicago.com/downloads/sch_data/"
+
+def load(name):
+    url = URL + name
     req = requests.get(url)
-    print("starting download")
-    try:
-        with open("src/config.json", "r") as file:
-            names = json.load(file)["tables"]
-            if len(names) < 1:
-                raise FileNotFoundError
-            names = [n + ".txt" for n in names]
-    except:
-        names = None
-    if req:
-        with ZipFile(BytesIO(req.content)) as zip_file:
-            zip_file.extractall("gtfs", members=names)
-            print("Files extracted successfully")
-        print("done downloading")
-    else:
+    print(f"starting to download {name}")
+    if not req:
         print(f"Error loading page, status code: {req.status_code}")
+        return None
+    if name[-4:].lower() == ".zip":
+        with ZipFile(BytesIO(req.content)) as zip_file:
+            zip_file.extractall("gtfs")
+    else:
+        with open(f"gtfs/{name.lower()}", "wb") as file:
+            file.write(req.content)
+    print(f"done downloading {name}")
 
 def text_to_gtfs_dt(text):
-    mat = re.match(r"^ ?([ 1]\d)/([123]?\d)/(\d+) " + \
+    mat = re.match(r"^ {0,2}(1?\d)/([123]?\d)/(\d+) " + \
                    r"([ 1]\d):([0-6]\d) ([AP])M  *[1-9]\d* $",
                    text)
-    date = "{2:0>4}{0:0>2}{1:0>2}".format(*mat.groups())
+    date = "{2:0>4}-{0:0>2}-{1:0>2}".format(*mat.groups())
 
     hour = int(mat.group(4))
     if hour == 12 and mat.group(6) == "A":
@@ -37,35 +34,50 @@ def text_to_gtfs_dt(text):
     elif hour != 12 and mat.group(6) == "P":
         hour += 12
 
-    return f"{date},{hour:0>2}:{mat.group(5):0>2}"
+    return {
+        "date": f"{date}",
+        "time": f"{hour:0>2}:{mat.group(5):0>2}"
+    }
 
 def check_if_needed_and_run():
-
-    result = requests.get("https://www.transitchicago.com/downloads/sch_data/")
+    result = requests.get(URL)
     assert result
 
     pre = BeautifulSoup(result.content, 'html.parser').html.body.pre
-    a = pre.find(href="/downloads/sch_data/google_transit.zip")
-    
-    txt = str(a.previous_sibling)
-    mydt = text_to_gtfs_dt(txt)
-
+    defaults = {
+        "CTA_STOP_XFERS.txt": {"date": "","time": ""},
+        "google_transit.zip": {"date": "","time": ""}
+    }
     try:
-        file = open("gtfs/timestamp.txt", "r")
-        ts = file.read().split('\n')[1]
+        with open("gtfs/timestamps.json", "r") as file:
+            dts = json.load(file)
+
+        for name, vals in defaults.items():
+            assert name in dts
+            for k in vals.keys():
+                assert k in dts[name]
+    except (FileNotFoundError, json.decoder.JSONDecodeError, AssertionError):
+        dts = defaults.copy()
+        with open("gtfs/timestamps.json", "w") as file:
+            json.dump(dts, file, indent=4)
+
+    for name, vals in dts.items():
+        a = pre.find(href=f"/downloads/sch_data/{name}")
         
-        if ts != mydt:
-            file.close()
-            raise FileNotFoundError
-        else:
+        txt = str(a.previous_sibling)
+        mydt = text_to_gtfs_dt(txt)
+        
+        if vals == mydt:
             stamp = txt[:txt.find('M')+1]
-            print(f"Data is up to date and was last modified at {stamp}")
-            file.close()
-    except:
-        file = open("gtfs/timestamp.txt", "w")
-        file.write(f"date,time\n{mydt}\n")
-        file.close()
-        load()
+            print(f"{name} data is up to date and "+ \
+                  f"was last modified by CTA at {stamp}")
+        else:
+            load(name)
+            with open("gtfs/timestamps.json", "r") as file:
+                cur = json.load(file)
+            updated = {k: (mydt if k == name else v) for k,v in cur.items()}
+            with open("gtfs/timestamps.json", "w") as file:
+                json.dump(updated, file, indent=4)
 
 if __name__ == "__main__":
     check_if_needed_and_run()

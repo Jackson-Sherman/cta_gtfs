@@ -88,7 +88,7 @@
             "foreign_ids": {"parent_station": ["stops", "stop_id"]},
             "data_types": {
                    "stop_id": "ID",
-                 "stop_code": "Text",
+                 "stop_code": "Integer",
                  "stop_name": "Text",
                  "stop_desc": "Text",
                   "stop_lat": "Latitude",
@@ -115,7 +115,7 @@
         "trips": {
             "primary_keys": ["trip_id"],
             "foreign_ids": {
-                "route": ["routes", "route_id"],
+                "route_id": ["routes", "route_id"],
                 "service_id": ["calendar", "service_id"],
                 "shape_id": ["shapes", "shape_id"]
             },

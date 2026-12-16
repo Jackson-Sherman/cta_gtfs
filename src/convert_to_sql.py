@@ -102,19 +102,31 @@ def create_table(name):
 def insert_values(name):
     assert name in CONFIG["tables"]
 
-    empty_str_to_none = lambda it: [v if v else None for v in it]
-
     with open(f'gtfs/{name}.txt', 'r') as file:
         reader = csv.reader(file, dialect='excel')
 
         colnames = tuple(next(reader))
+
+        index_dt = lambda i: CONFIG["tables"][name]["data_types"][colnames[i]]
+
+        date_indecies = \
+            {i for i in range(len(colnames)) if index_dt(i) == "Date"}
+
+        is_date = lambda i: i in date_indecies
+
+        date_converter = lambda txt: f'{txt[:4]}-{txt[4:6]}-{txt[6:]}'
+
+        process_each = lambda i, v: (date_converter(v) if is_date(i) else v) \
+            if v else None
+
+        process_row = lambda r: [process_each(i, v) for i,v in enumerate(r)]
         
         CUR.executemany(f'''
         INSERT INTO {name}(
         {", ".join(colnames)}
         )
         VALUES ({", ".join("?" * len(colnames))});
-        ''', map(empty_str_to_none, reader))
+        ''', map(process_row, reader))
 
 def make_db_tables():
     dag = get_dag()
