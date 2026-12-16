@@ -175,5 +175,17 @@
               "Time": "TEXT",
           "Timezone": "TEXT",
                "URL": "TEXT"
+    },
+    "cta_stop_xfers": {
+        "headers": [
+            "route_id",
+            "direction",
+            "xfer_desc",
+            "stop_id",
+            "xfer_lat",
+            "xfer_lon",
+            "heading",
+            "xfers"
+        ]
     }
 }

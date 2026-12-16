@@ -7,7 +7,16 @@ import re
 
 URL = "https://www.transitchicago.com/downloads/sch_data/"
 
+with open("src/config.json", "r") as file:
+    CONFIG = json.load(file)
+
 def load(name):
+    def possibly_headers():
+        i = name[::-1].find('.')
+        part = name[::-1][i+1:][::-1].lower()
+        if part in CONFIG and "headers" in CONFIG[part]:
+            return CONFIG[part]["headers"]
+        return None
     url = URL + name
     req = requests.get(url)
     print(f"starting to download {name}")
@@ -19,6 +28,9 @@ def load(name):
             zip_file.extractall("gtfs")
     else:
         with open(f"gtfs/{name.lower()}", "wb") as file:
+            ph = possibly_headers()
+            if ph is not None:
+                file.write(",".join(ph).encode("utf-8") + b"\n")
             file.write(req.content)
     print(f"done downloading {name}")
 
